@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keks Clicker Ultra</title>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --c: rgba(24, 28, 46, 0.94);
+      --b: rgba(255, 255, 255, 0.15);
+      --g: #ffb703;
+      --d: #ef476f;
+      --s: #06d6a0;
+      --p: #9b5de5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    body { background: radial-gradient(circle at top left, #1c2138, var(--bg) 70%); color: #fff; padding-bottom: 60px; overflow-x: hidden; min-height: 100vh; }
+    body.party { animation: rb 1.5s linear infinite; }
+    @keyframes rb { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
+
+    #ls { position: fixed; inset: 0; z-index: 99; background: rgba(9, 11, 18, 0.96); display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .lb { background: var(--c); border: 1px solid var(--b); border-radius: 20px; padding: 24px; max-width: 400px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+    input { width: 100%; padding: 11px; margin: 8px 0; border-radius: 10px; border: 1px solid var(--b); background: #000; color: #fff; font-size: 15px; outline: none; }
+    input:focus { border-color: var(--g); }
+    .btn { width: 100%; padding: 11px; border: none; border-radius: 10px; font-weight: 700; font-size: 15px; margin-top: 6px; cursor: pointer; }
+    .bg { background: var(--g); color: #111; }
+    .bgh { background: rgba(255,255,255,0.12); color: #fff; }
+    .bp { background: var(--p); color: #fff; }
+
+    header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #141726; border-bottom: 1px solid var(--b); position: sticky; top: 0; z-index: 50; }
+    .tabs { display: flex; gap: 6px; padding: 12px 16px 0; max-width: 1100px; margin: auto; overflow-x: auto; }
+    .tab { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--b); background: var(--c); color: #aaa; font-weight: 700; font-size: 13px; white-space: nowrap; cursor: pointer; }
+    .tab.act { background: var(--g); color: #111; border-color: var(--g); }
+
+    .grid { display: grid; grid-template-columns: 1fr; gap: 14px; padding: 14px 16px; max-width: 1100px; margin: auto; }
+    @media (min-width: 850px) { .grid { grid-template-columns: 1fr 1.2fr; } }
+    .card { background: var(--c); border: 1px solid var(--b); border-radius: 16px; padding: 16px; text-align: center; }
+
+    #ck {
+      width: 175px; height: 175px; border-radius: 50%;
+      background: radial-gradient(circle, #e09f5a, #8a4b19);
+      margin: 14px auto; display: flex; align-items: center; justify-content: center;
+      font-size: 5rem; cursor: pointer; user-select: none; transition: transform 0.07s;
+      box-shadow: 0 0 25px rgba(255,183,3,0.25);
+    }
+    #ck:active { transform: scale(0.9); }
+
+    .si { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.4); border: 1px solid var(--b); border-radius: 12px; padding: 11px; margin-top: 8px; text-align: left; cursor: pointer; }
+    .dis { opacity: 0.45; }
+    .skn { padding: 6px 10px; margin: 3px; border-radius: 8px; border: 1px solid var(--b); background: #111; color: #fff; font-size: 13px; cursor: pointer; }
+    .skn.act { border-color: var(--g); background: rgba(255,183,3,0.2); }
+    .ach { display: inline-block; width: 47%; margin: 1%; padding: 8px; border-radius: 10px; background: rgba(0,0,0,0.4); border: 1px solid var(--b); font-size: 12px; opacity: 0.45; }
+    .ach.unl { opacity: 1; border-color: var(--s); background: rgba(6,214,160,0.12); }
+
+    #adm { position: fixed; right: 10px; bottom: 10px; left: 10px; max-width: 400px; max-height: 82vh; overflow-y: auto; margin: auto; background: #121524; border: 2px solid var(--g); border-radius: 16px; padding: 16px; z-index: 90; display: none; box-shadow: 0 15px 40px rgba(0,0,0,0.85); }
+    .ag { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    #gc { position: fixed; width: 64px; height: 64px; border-radius: 50%; background: var(--g); display: none; align-items: center; justify-content: center; font-size: 2rem; z-index: 80; box-shadow: 0 0 25px var(--g); cursor: pointer; }
+    #tst { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: #1d2236; border: 1px solid var(--g); padding: 8px 16px; border-radius: 99px; font-size: 13px; font-weight: 700; z-index: 120; display: none; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div id="tst"></div>
+
+  <div id="ls">
+    <div class="lb">
+      <h2 style="color:var(--g)">🍪 Keks Clicker Ultra</h2>
+      <p style="font-size:13px;color:#aaa;margin:8px 0">Mit <b>filibertfricke@gmail.com</b> bist du sofort Admin!</p>
+      <input id="em" type="email" placeholder="E-Mail eingeben" />
+      <button class="btn bg" onclick="lin()">Starten</button>
+      <button class="btn bgh" onclick="gst()">Als Gast starten</button>
+    </div>
+  </div>
+
+  <header>
+    <strong id="ttl" style="color:var(--g);cursor:pointer" onclick="eeTtl()">🍪 Keks Ultra</strong>
+    <div>
+      <button id="ab" style="display:none;background:var(--g);border:none;padding:6px 10px;border-radius:8px;font-weight:700;margin-right:6px;cursor:pointer" onclick="tadm()">⚡ Admin</button>
+      <button style="background:var(--d);color:#fff;border:none;padding:6px 10px;border-radius:8px;font-weight:700;cursor:pointer" onclick="lout()">Abmelden</button>
+    </div>
+  </header>
+
+  <div id="gc" onclick="cgc()">🌟</div>
+
+  <div class="tabs">
+    <button class="tab act" onclick="stab('shop',this)">🛒 Shop</button>
+    <button class="tab" onclick="stab('upg',this)">⚡ Upgrades</button>
+    <button class="tab" onclick="stab('lab',this)">🧪 Entdecken</button>
+    <button class="tab" onclick="stab('prs',this)">✨ Prestige</button>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h1 id="cnt">0</h1>
+      <div id="cps" style="color:var(--s);font-size:14px">0 / Sek</div>
+      <div id="ck" onclick="clk()">🍪</div>
+      <div id="mlt" style="color:var(--g);font-size:13px">Klick: +1 | 1.0x</div>
+      <div id="skns" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <div id="p_shop">
+        <h3 style="color:var(--g)">Bäckerei-Shop</h3>
+        <div id="shp"></div>
+      </div>
+
+      <div id="p_upg" style="display:none">
+        <h3 style="color:var(--g)">Spezial-Upgrades</h3>
+        <div id="upgl"></div>
+      </div>
+
+      <div id="p_lab" style="display:none">
+        <h3 style="color:var(--p)">Keks-Fusion & Geheimcodes</h3>
+        <p style="font-size:12px;color:#aaa;margin:6px 0">Erforsche neue Sorten für permanente Boni!</p>
+        <div id="resl"></div>
+        <div style="display:flex;gap:6px;margin-top:12px">
+          <input id="cdi" placeholder="Geheimcode (z.B. KEKS2026)" />
+          <button class="btn bp" style="width:auto;padding:0 14px" onclick="useCd()">OK</button>
+        </div>
+        <h4 style="color:var(--s);margin:14px 0 6px">Erfolge & Easter Eggs</h4>
+        <div id="achl"></div>
+      </div>
+
+      <div id="p_prs" style="display:none">
+        <h3 style="color:var(--g)">Prestige & Glücksrad</h3>
+        <p style="font-size:13px;margin:8px 0">Himmels-Kekse: <b id="pp">0</b> (+<span id="pb">0</span>% Bonus)</p>
+        <p style="font-size:12px;color:#aaa;margin-bottom:10px">Verfügbar ab 1 Mio. Keksen: <b id="pc">0</b></p>
+        <button class="btn bg" onclick="prs()">Aufsteigen (Reset)</button>
+        <hr style="border-color:var(--b);margin:14px 0" />
+        <h4 style="color:var(--g)">Glücks-Keks drehen (5.000 Kekse)</h4>
+        <button class="btn bp" onclick="spin()">Glück versuchen!</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="adm">
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+      <strong style="color:var(--g)">⚡ Admin God-Mode</strong>
+      <span onclick="tadm()" style="cursor:pointer;font-size:18px">✕</span>
+    </div>
+    <div style="display:flex;gap:6px">
+      <input id="acv" type="number" value="1000000" />
+      <button class="btn bg" style="width:auto;padding:0 12px" onclick="s.c+=+document.getElementById('acv').value;s.t+=+document.getElementById('acv').value;upd()">+Kekse</button>
+    </div>
+    <div style="display:flex;gap:6px">
+      <input id="amv" type="number" value="10" />
+      <button class="btn bg" style="width:auto;padding:0 12px" onclick="s.m=+document.getElementById('amv').value||1;upd()">Mult setzen</button>
+    </div>
+    <div class="ag">
+      <button class="btn bgh" onclick="sgc()">🌟 Gold-Keks</button>
+      <button class="btn bgh" onclick="fm=25;upd();tst('25x ADMIN FRENZY!');setTimeout(()=>{fm=1;upd()},20000)">🔥 20s 25x Frenzy</button>
+      <button class="btn bgh" onclick="IT.forEach(i=>s.o[i.id]=(s.o[i.id]||0)+10);rnd();upd()">Alle Shop +10</button>
+      <button class="btn bgh" onclick="UP.forEach(x=>{if(!s.u.includes(x.id))s.u.push(x.id)});rnd();upd()">Alle Upgrades</button>
+      <button class="btn bgh" onclick="s.p+=100;upd()">+100 Prestige</button>
+      <button class="btn bgh" onclick="s.fr=!s.fr;rnd();tst(s.fr?'Gratis-Shop AN':'Gratis-Shop AUS')">Gratis-Shop</button>
+    </div>
+    <hr style="border-color:var(--b);margin:10px 0" />
+    <strong style="font-size:13px;color:var(--p)">Eigenes Upgrade erstellen:</strong>
+    <input id="unm" placeholder="Name (z.B. Mega-Ofen)" />
+    <div style="display:flex;gap:6px">
+      <input id="ucs" type="number" placeholder="Preis" />
+      <input id="upw" type="number" placeholder="Bonus (z.B. 5)" />
+    </div>
+    <button class="btn bp" onclick="addUpg()">Upgrade hinzufügen</button>
+    <button class="btn bgh" style="color:#ff7597" onclick="s=def();rnd();upd();tst('Reset fertig')">Spielstand Reset</button>
+  </div>
+
+  <script>
+    const ADM = "filibertfricke@gmail.com";
+    let IT = [
+      { id: "k", n: "Klick-Power", b: 15, c: 0 },
+      { id: "o", n: "Oma", b: 100, c: 2 },
+      { id: "b", n: "Bäckerei", b: 550, c: 12 },
+      { id: "f", n: "Fabrik", b: 3000, c: 65 },
+      { id: "m", n: "Schoko-Mine", b: 15000, c: 320 },
+      { id: "l", n: "Keks-Labor", b: 80000, c: 1600 },
+      { id: "r", n: "Keks-Rakete", b: 450000, c: 8500 },
+      { id: "z", n: "Zeitmaschine", b: 2500000, c: 45000 }
+    ];
+    let UP = [
+      { id: "u1", n: "Doppel-Teig (2x Klick)", c: 250, t: "clk", v: 2 },
+      { id: "u2", n: "Turbo-Ofen (2x Alle)", c: 2000, t: "all", v: 2 },
+      { id: "u3", n: "Gold-Glasur (3x Klick)", c: 15000, t: "clk", v: 3 },
+      { id: "u4", n: "Quanten-Hefe (3x Alle)", c: 100000, t: "all", v: 3 },
+      { id: "u5", n: "Keks-Imperium (5x Alle)", c: 1000000, t: "all", v: 5 }
+    ];
+    const RS = [
+      { id: "r1", n: "Nuss-Nugat (+25%)", c: 5000 },
+      { id: "r2", n: "Karamell-Kern (+50%)", c: 50000 },
+      { id: "r3", n: "Sternenstaub (+100%)", c: 500000 }
+    ];
+    const SK = [
+      { id: "c", n: "Klassisch", e: "🍪", r: 0 },
+      { id: "d", n: "Donut", e: "🍩", r: 2000 },
+      { id: "g", n: "Gold", e: "🌕", r: 50000 },
+      { id: "u", n: "UFO", e: "🛸", r: 500000 }
+    ];
+    const AC = [
+      { id: "a1", n: "Erster Klick", f: s => s.t >= 1 },
+      { id: "a2", n: "10.000 Kekse", f: s => s.t >= 10000 },
+      { id: "a3", n: "Millionär", f: s => s.t >= 1e6 },
+      { id: "a4", n: "Geheim-Code Fan", f: s => s.ee.includes("cd") },
+      { id: "a5", n: "Titel-Tipper (EE)", f: s => s.ee.includes("tt") },
+      { id: "a6", n: "Party-Modus (EE)", f: s => s.ee.includes("pt") }
+    ];
+
+    let u = null, ia = false, fm = 1, tc = 0;
+    function def() { return { c: 0, t: 0, p: 0, m: 1, sk: "c", fr: false, o: {}, u: [], r: [], ac: [], ee: [] }; }
+    let s = def();
+
+    function tst(m) {
+      const t = document.getElementById("tst");
+      t.textContent = m;
+      t.style.display = "block";
+      setTimeout(() => t.style.display = "none", 2600);
+    }
+    function lin() {
+      const e = document.getElementById("em").value.trim().toLowerCase();
+      if (!e) return;
+      u = e;
+      ia = (e === ADM);
+      st();
+    }
+    function gst() { u = "gast"; ia = false; st(); }
+    function st() {
+      document.getElementById("ls").style.display = "none";
+      document.getElementById("ab").style.display = ia ? "inline-block" : "none";
+      rnd(); upd();
+    }
+    function lout() {
+      u = null; ia = false;
+      document.getElementById("adm").style.display = "none";
+      document.getElementById("ls").style.display = "flex";
+    }
+    function tadm() {
+      const d = document.getElementById("adm");
+      d.style.display = d.style.display === "block" ? "none" : "block";
+    }
+    function stab(id, b) {
+      ["shop", "upg", "lab", "prs"].forEach(x => document.getElementById("p_" + x).style.display = x === id ? "block" : "none");
+      document.querySelectorAll(".tab").forEach(x => x.classList.remove("act"));
+      b.classList.add("act");
+    }
+    function gm() {
+      let m = (1 + s.p * 0.1) * s.m * fm;
+      UP.forEach(x => { if (s.u.includes(x.id) && x.t === "all") m *= x.v; });
+      if (s.r.includes("r1")) m *= 1.25;
+      if (s.r.includes("r2")) m *= 1.5;
+      if (s.r.includes("r3")) m *= 2;
+      return m;
+    }
+    function gck() {
+      let b = 1 + (s.o.k || 0);
+      UP.forEach(x => { if (s.u.includes(x.id) && x.t === "clk") b *= x.v; });
+      return b * gm();
+    }
+    function gcps() {
+      let x = 0;
+      IT.forEach(i => x += (s.o[i.id] || 0) * i.c);
+      return x * gm();
+    }
+    function clk() {
+      const g = gck();
+      s.c += g; s.t += g;
+      chk(); upd();
+    }
+    function cst(i) { return s.fr ? 0 : Math.floor(i.b * Math.pow(1.15, s.o[i.id] || 0)); }
+    function buy(id) {
+      const i = IT.find(x => x.id === id), c = cst(i);
+      if (s.c < c) return;
+      s.c -= c; s.o[id] = (s.o[id] || 0) + 1;
+      rnd(); upd();
+    }
+    function bup(id) {
+      const x = UP.find(i => i.id === id);
+      const c = s.fr ? 0 : x.c;
+      if (s.u.includes(id) || s.c < c) return;
+      s.c -= c; s.u.push(id);
+      rnd(); upd(); tst("Upgrade gekauft!");
+    }
+    function brs(id) {
+      const x = RS.find(i => i.id === id);
+      const c = s.fr ? 0 : x.c;
+      if (s.r.includes(id) || s.c < c) return;
+      s.c -= c; s.r.push(id);
+      rnd(); upd(); tst("Rezept entdeckt!");
+    }
+    function addUpg() {
+      if (!ia) return;
+      const n = document.getElementById("unm").value.trim();
+      const c = +document.getElementById("ucs").value || 100;
+      const v = +document.getElementById("upw").value || 2;
+      if (!n) return;
+      UP.push({ id: "cu_" + Date.now(), n: n + " (" + v + "x Alle)", c: c, t: "all", v: v });
+      document.getElementById("unm").value = "";
+      rnd(); tst("Neues Upgrade im Tab Upgrades!");
+    }
+    function useCd() {
+      const v = document.getElementById("cdi").value.trim().toUpperCase();
+      if (v === "KEKS2026" && !s.ee.includes("cd")) {
+        s.ee.push("cd"); s.c += 50000; s.t += 50000;
+        tst("Easter Egg! +50.000 Kekse!");
+      } else if (v === "PARTY") {
+        if (!s.ee.includes("pt")) s.ee.push("pt");
+        document.body.classList.toggle("party");
+        tst("PARTY-MODUS!");
+      } else {
+        tst("Code ungültig oder schon benutzt");
+      }
+      chk(); rnd(); upd();
+    }
+    function eeTtl() {
+      tc++;
+      if (tc === 7 && !s.ee.includes("tt")) {
+        s.ee.push("tt"); s.c += 25000; s.t += 25000;
+        tst("Geheimes Easter Egg! +25.000 Kekse!");
+        chk(); rnd(); upd();
+      }
+    }
+    function spin() {
+      if (s.c < 5000 && !s.fr) return tst("Zu wenig Kekse!");
+      if (!s.fr) s.c -= 5000;
+      const r = Math.random();
+      if (r < 0.4) {
+        s.c += 20000; s.t += 20000;
+        tst("Gewinn! +20.000 Kekse!");
+      } else if (r < 0.75) {
+        fm = 5; tst("Jackpot! 5x Tempo für 15s!");
+        setTimeout(() => { fm = 1; upd(); }, 15000);
+      } else {
+        tst("Leider nur Krümel...");
+      }
+      upd();
+    }
+    function prs() {
+      const cl = Math.floor(Math.sqrt(s.t / 1e6));
+      if (cl < 1) return tst("Ab 1 Mio. Keksen!");
+      const kp = s.p + cl, km = s.m, ka = s.ac, ke = s.ee;
+      s = def(); s.p = kp; s.m = km; s.ac = ka; s.ee = ke;
+      rnd(); upd(); tst("Aufgestiegen!");
+    }
+    function sgc() {
+      const g = document.getElementById("gc");
+      g.style.left = (15 + Math.random() * 65) + "vw";
+      g.style.top = (20 + Math.random() * 55) + "vh";
+      g.style.display = "flex";
+      setTimeout(() => g.style.display = "none", 10000);
+    }
+    function cgc() {
+      document.getElementById("gc").style.display = "none";
+      fm = 7; upd(); tst("Gold-Keks! 7x für 15s!");
+      setTimeout(() => { fm = 1; upd(); }, 15000);
+    }
+    function chk() {
+      let n = false;
+      AC.forEach(a => {
+        if (!s.ac.includes(a.id) && a.f(s)) {
+          s.ac.push(a.id); n = true; tst("Erfolg: " + a.n);
+        }
+      });
+      if (n) rnd();
+    }
+    function rnd() {
+      document.getElementById("shp").innerHTML = IT.map(i => `
+        <div id="s_${i.id}" class="si" onclick="buy('${i.id}')">
+          <div><b>${i.n}</b><div style="font-size:12px;color:#aaa">${cst(i).toLocaleString("de-DE")} Kekse</div></div>
+          <strong>${s.o[i.id] || 0}</strong>
+        </div>`).join("");
+      document.getElementById("upgl").innerHTML = UP.map(x => {
+        const d = s.u.includes(x.id);
+        return `<div class="si ${d ? "dis" : ""}" onclick="bup('${x.id}')">
+          <div><b>${x.n}</b><div style="font-size:12px;color:#aaa">${d ? "Gekauft" : (s.fr ? 0 : x.c).toLocaleString("de-DE") + " Kekse"}</div></div>
+          <span>${d ? "OK" : "Kaufen"}</span>
+        </div>`;
+      }).join("");
+      document.getElementById("resl").innerHTML = RS.map(x => {
+        const d = s.r.includes(x.id);
+        return `<div class="si ${d ? "dis" : ""}" onclick="brs('${x.id}')">
+          <div><b>${x.n}</b><div style="font-size:12px;color:#aaa">${d ? "Entdeckt" : (s.fr ? 0 : x.c).toLocaleString("de-DE") + " Kekse"}</div></div>
+          <span>${d ? "OK" : "Forschen"}</span>
+        </div>`;
+      }).join("");
+      const ask = SK.find(x => x.id === s.sk) || SK[0];
+      document.getElementById("ck").textContent = ask.e;
+      document.getElementById("skns").innerHTML = SK.map(x => {
+        const un = s.t >= x.r || ia;
+        return `<button class="skn ${s.sk === x.id ? "act" : ""}" onclick="if(${un}){s.sk='${x.id}';rnd()}">${un ? x.n : x.r.toLocaleString("de-DE")}</button>`;
+      }).join("");
+      document.getElementById("achl").innerHTML = AC.map(a => `<div class="ach ${s.ac.includes(a.id) ? "unl" : ""}">${a.n}</div>`).join("");
+    }
+    function upd() {
+      document.getElementById("cnt").textContent = Math.floor(s.c).toLocaleString("de-DE");
+      document.getElementById("cps").textContent = Math.floor(gcps()).toLocaleString("de-DE") + " / Sek";
+      document.getElementById("mlt").textContent = "Klick: +" + Math.floor(gck()) + " | " + gm().toFixed(1) + "x";
+      document.getElementById("pp").textContent = s.p;
+      document.getElementById("pb").textContent = s.p * 10;
+      document.getElementById("pc").textContent = Math.floor(Math.sqrt(s.t / 1e6));
+      IT.forEach(i => {
+        const e = document.getElementById("s_" + i.id);
+        if (e) e.classList.toggle("dis", s.c < cst(i));
+      });
+    }
+    setInterval(() => {
+      if (!u) return;
+      const g = gcps() / 10;
+      s.c += g; s.t += g;
+      chk(); upd();
+    }, 100);
+    setInterval(() => { if (u) sgc(); }, 35000);
+  </script>
+</body>
+</html>
